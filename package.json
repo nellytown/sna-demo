@@ -1,5 +1,5 @@
 {
-  "name": "amperity-proxy",
+  "name": "acme-proxy",
   "version": "1.0.0",
   "description": "Proxy server for Amperity APIs",
   "main": "server.js",
