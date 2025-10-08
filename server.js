@@ -36,14 +36,14 @@ app.post("/event", async (req, res) => {
   }
 
   try {
-    const apiUrl = "https://stellantis-ee-test.amperity.com/stream/v0/data/is-vk4M4QcN";
+    const apiUrl = "https://acme.amperity.com/stream/v0/data/is-2mhqnKCBt";
 
     const upstream = await fetch(apiUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Amperity-Tenant": "stellantis-ee-test",
-        "Authorization": `Bearer ${process.env.AMPSERVER_API_KEY_STREAM}`
+        "X-Amperity-Tenant": "acme2",
+        "Authorization": `Bearer ${process.env.ACME_API_KEY_STREAM}`
       },
       body: JSON.stringify(eventData),
     });
@@ -75,13 +75,13 @@ app.get("/profile", async (req, res) => {
   }
 
   try {
-    const apiUrl = `https://stellantis-ee-test.amperity.com/prof/profiles/apc-i6JnGvMX/${encodeURIComponent(ampID)}`;
+    const apiUrl = `https://acme.amperity.com/prof/profiles/apc-mVo4M7kc/${encodeURIComponent(ampID)}`;
 
     const upstream = await fetch(apiUrl, {
       headers: {
         "Accept": "application/json",
-        "X-Amperity-Tenant": "stellantis-ee-test",
-        "Authorization": `Bearer ${process.env.AMPSERVER_API_KEY}`
+        "X-Amperity-Tenant": "acme2",
+        "Authorization": `Bearer ${process.env.ACME_PROFILE_API_KEY}`
       }
     });
 
@@ -112,13 +112,13 @@ app.get("/segments", async (req, res) => {
   }
 
   try {
-    const apiUrl = `https://stellantis-ee-test.amperity.com/prof/profiles/apc-i6JnGvMX/${encodeURIComponent(ampID)}/segments`;
+    const apiUrl = `https://acme.amperity.com/prof/profiles/apc-mVo4M7kc/${encodeURIComponent(ampID)}/segments`;
 
     const upstream = await fetch(apiUrl, {
       headers: {
         "Accept": "application/json",
-        "X-Amperity-Tenant": "stellantis-ee-test",
-        "Authorization": `Bearer ${process.env.AMPSERVER_API_KEY}`
+        "X-Amperity-Tenant": "acme2",
+        "Authorization": `Bearer ${process.env.ACME_PROFILE_API_KEY}`
       }
     });
 

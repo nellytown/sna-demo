@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>(Demo) Sample Webpage to interact with Amperity Event Streaming and Customer Profiles</title>
+  <style>
+    /* Use Encode Sans Expanded if available */
+    @import url('https://fonts.googleapis.com/css2?family=Encode+Sans+Expanded:wght@300;400;600;700&display=swap');
+
+    body {
+      font-family: 'Encode Sans Expanded', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f9f9f9;
+      color: #282b34;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    h2, h3 {
+      color: #243782;
+      margin-top: 0;
+    }
+
+    section.card {
+      background-color: #ffffff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 16px;
+      color: #282b34;
+    }
+
+    button {
+      background-color: #243782;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 20px;
+      margin: 5px 0;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    button:hover {
+      background-color: #1a2860;
+    }
+
+    button:active {
+  transform: scale(0.97);
+  background-color: #18245a;
+}
+
+
+/* Arrange event buttons in a grid */
+#events {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  max-width: 900px;
+  margin-top: 10px;
+}
+
+    pre {
+      background-color: #ffffff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 12px;
+      overflow-x: auto;
+      max-height: 300px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid #e0e0e0;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f5f5f5;
+      color: #243782;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    td table {
+      margin: 6px 0;
+    }
+    /* --- Layout for main content --- */
+#mainContent {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  flex-wrap: wrap; /* allows stacking on small screens */
+}
+
+/* Left (Events) and Right (Profile) panels */
+.left-panel {
+  flex: 1;
+  min-width: 350px;
+}
+
+.right-panel {
+  flex: 1;
+  min-width: 350px;
+}
+
+/* Optional: make cards equal height when side by side */
+@media (min-width: 900px) {
+  #mainContent {
+    align-items: stretch;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+  </style>
+</head>
+<body>
+    <!-- New About Section -->
+  <section class="card">
+    <h2>About this Demo</h2>
+    <p>
+      This demo webpage connects to Amperity APIs through a secure proxy server.
+      You can send simulated customer interaction events, retrieve customer
+      profiles, and view the segments a customer belongs to — all from a simple
+      browser interface.
+    </p>
+  </section>
+  <section class="card">
+    <h2>Customer ID</h2>
+    <input type="text" id="customerIdInput" placeholder="Enter Customer ID" />
+  </section>
+
+  <div id="mainContent">
+  <section class="card left-panel">
+    <h2>Send Product Category Views</h2>
+    <p>Click below to send customer interaction events (Product Views by Category) to Amperity</p>
+    <div id="events">
+      <button onclick="sendEvent('Shoes')">Shoes</button>
+      <button onclick="sendEvent('TopsandTshirts')">Tops and T-shirts</button>
+      <button onclick="sendEvent('Shirts')">Shirts</button>
+      <button onclick="sendEvent('SweatersandCardigans')">Sweaters and Cardigans</button>
+      <button onclick="sendEvent('Pants')">Pants</button>
+      <button onclick="sendEvent('Jeans')">Jeans</button>
+      <button onclick="sendEvent('Accessories')">Accessories</button>
+      <button onclick="sendEvent('Coats')">Coats</button>
+      <button onclick="sendEvent('Dresses')">Dresses</button>
+      <button onclick="sendEvent('Jackets')">Jackets</button>
+      <button onclick="sendEvent('Shorts')">Shorts</button>
+      <button onclick="sendEvent('Blazers')">Blazers</button>
+      <button onclick="sendEvent('Sleepwear')">Sleepwear</button>
+      <button onclick="sendEvent('PoloShirts')">Polo Shirts</button>
+      <button onclick="sendEvent('Jewelry')">Jewelry</button>
+    </div>
+
+    <h3>Event Sent to Amperity</h3>
+    <pre id="eventOutput"></pre>
+  </section>
+
+
+  <section class="card right-panel">
+    <h2>Profile & Segments</h2>
+    <p>Click here to call Amperity to view the current customer profile and real-time segment membership</p>
+    <button onclick="fetchProfileAndSegments()">Get Profile & Segments</button>
+
+    <h3>Customer's Current Profile (Readable)</h3>
+    <div id="profileReadable"></div>
+    <h3>Profile (Raw JSON)</h3>
+    <pre id="profileOutput"></pre>
+
+    <h3>Customer's Current Segment Membership (Readable)</h3>
+    <div id="segmentsReadable"></div>
+    <h3>Segments (Raw JSON)</h3>
+    <pre id="segmentsOutput"></pre>
+  </section>
+
+  </div>
+
+  <script>
+    // When testing locally:
+    // const serverUrl = "http://localhost:3000";
+    const serverUrl = window.location.origin;
+
+    const eventPayloads = {
+      Shoes: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Shoes",
+        pagecategory: "product_page",
+        title: "Shoes Product View"
+      },
+      TopsandTshirts: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Tops and T-shirts",
+        pagecategory: "product_page",
+        title: "Tops and T-shirts Product View"
+      },
+      Shirts: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Shirts",
+        pagecategory: "product_page",
+        title: "Shirts Product View"
+      },
+      SweatersandCardigans: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Sweaters and Cardigans",
+        pagecategory: "product_page",
+        title: "Sweaters and Cardigans Product View"
+      },
+      Pants: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Pants",
+        pagecategory: "product_page",
+        title: "Pants Product View"
+      },
+      Jeans: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Jeans",
+        pagecategory: "product_page",
+        title: "Jeans Product View"
+      },
+      Accessories: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Accessories",
+        pagecategory: "product_page",
+        title: "Accessories Product View"
+      },
+      Coats: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Coats",
+        pagecategory: "product_page",
+        title: "Coats Product View"
+      },
+      Dresses: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Dresses",
+        pagecategory: "product_page",
+        title: "Dresses Product View"
+      },
+      Jackets: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Jackets",
+        pagecategory: "product_page",
+        title: "Jackets Product View"
+      },
+      Shorts: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Shorts",
+        pagecategory: "product_page",
+        title: "Shorts Product View"
+      },
+      Blazers: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Blazers",
+        pagecategory: "product_page",
+        title: "Blazers Product View"
+      },
+      Sleepwear: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Sleepwear",
+        pagecategory: "product_page",
+        title: "Sleepwear Product View"
+      },
+      PoloShirts: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Polo Shirts",
+        pagecategory: "product_page",
+        title: "Polo Shirts Product View"
+      },
+      Jewelry: {
+        amperity_id: "",
+        first_party_cookie: "123-123",
+        category: "Jewelry",
+        pagecategory: "product_page",
+        title: "Jewelry Product View"
+      }
+    };
+
+    // Recursive table renderer
+    function renderObjectAsTable(obj, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      if (!obj || Object.keys(obj).length === 0) {
+        container.textContent = "No data available.";
+        return;
+      }
+
+      function buildTable(data) {
+        const table = document.createElement("table");
+
+        for (const [key, value] of Object.entries(data)) {
+          const row = table.insertRow();
+          const cellKey = row.insertCell(0);
+          cellKey.textContent = key;
+
+          const cellValue = row.insertCell(1);
+
+          if (value && typeof value === "object") {
+            if (Array.isArray(value)) {
+              value.forEach((item, index) => {
+                const wrapper = document.createElement("div");
+                wrapper.innerHTML = `<strong>[${index}]</strong>`;
+                if (typeof item === "object") {
+                  wrapper.appendChild(buildTable(item));
+                } else {
+                  wrapper.appendChild(document.createTextNode(item));
+                }
+                cellValue.appendChild(wrapper);
+              });
+            } else {
+              const subTable = buildTable(value);
+              cellValue.appendChild(subTable);
+            }
+          } else {
+            cellValue.textContent = value;
+          }
+        }
+
+        return table;
+      }
+
+      container.appendChild(buildTable(obj));
+    }
+
+    // Send event to server
+    async function sendEvent(eventKey) {
+      const customerId = document.getElementById("customerIdInput").value.trim();
+      if (!customerId) {
+        alert("Please enter a Customer ID");
+        return;
+      }
+
+      const payload = { ...eventPayloads[eventKey], amperity_id: customerId };
+
+      try {
+        const response = await fetch(`${serverUrl}/event`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById("eventOutput").textContent = `${eventKey} sent`;
+        } else {
+          document.getElementById("eventOutput").textContent =
+            `Error: ${data.error || "Unknown error"}`;
+        }
+      } catch (err) {
+        document.getElementById("eventOutput").textContent = `Error sending event: ${err}`;
+      }
+    }
+
+    // Fetch profile & segments
+    async function fetchProfileAndSegments() {
+      const customerId = document.getElementById("customerIdInput").value.trim();
+      if (!customerId) {
+        alert("Please enter a Customer ID");
+        return;
+      }
+
+      try {
+        // Profile
+        const profileRes = await fetch(`${serverUrl}/profile?ampID=${encodeURIComponent(customerId)}`);
+        const profileData = await profileRes.json();
+        renderObjectAsTable(profileData, "profileReadable");
+        document.getElementById("profileOutput").textContent = JSON.stringify(profileData, null, 2);
+
+        // Segments
+        const segmentsRes = await fetch(`${serverUrl}/segments?ampID=${encodeURIComponent(customerId)}`);
+        const segmentsData = await segmentsRes.json();
+        renderObjectAsTable(segmentsData, "segmentsReadable");
+        document.getElementById("segmentsOutput").textContent = JSON.stringify(segmentsData, null, 2);
+
+      } catch (err) {
+        document.getElementById("profileReadable").textContent = `Error fetching profile/segments: ${err}`;
+        document.getElementById("profileOutput").textContent = "";
+        document.getElementById("segmentsReadable").textContent = "";
+        document.getElementById("segmentsOutput").textContent = "";
+      }
+    }
+  </script>
+</body>
+</html>
