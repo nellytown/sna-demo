@@ -217,6 +217,9 @@
 
       <h3>Event Sent to Amperity</h3>
       <pre id="eventOutput"></pre>
+
+      <!-- New Purchase button -->
+      <button id="purchaseButton" onclick="sendPurchase()" style="margin-top:10px;">Purchase</button>
     </section>
 
     <section class="card right-panel">
@@ -242,6 +245,7 @@
 
   <script>
     const serverUrl = window.location.origin;
+    let lastViewedCategory = null;
 
     const profileDisplayOrder = [
       "FirstName",
@@ -272,6 +276,123 @@
       Jewelry: { amperity_id: "", first_party_cookie: "123-123", category: "Jewelry", pagecategory: "product_page", title: "Jewelry Product View" }
     };
 
+    async function sendEvent(eventKey) {
+      const customerId = document.getElementById("customerIdInput").value.trim();
+      if (!customerId) {
+        alert("Please enter a Customer ID");
+        return;
+      }
+
+      const payload = { ...eventPayloads[eventKey], amperity_id: customerId };
+      lastViewedCategory = payload.category; // save last category viewed
+      const output = document.getElementById("eventOutput");
+
+      try {
+        const response = await fetch(`${serverUrl}/event`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+
+        if (data.success) {
+          output.textContent = `${payload.category} Viewed`;
+          output.classList.remove("flash");
+          void output.offsetWidth;
+          output.classList.add("flash");
+        } else {
+          output.textContent = `Error: ${data.error || "Unknown error"}`;
+        }
+      } catch (err) {
+        output.textContent = `Error sending event: ${err}`;
+      }
+    }
+
+    async function sendPurchase() {
+      const customerId = document.getElementById("customerIdInput").value.trim();
+      const output = document.getElementById("eventOutput");
+
+      if (!customerId) {
+        alert("Please enter a Customer ID");
+        return;
+      }
+      if (!lastViewedCategory) {
+        alert("Please view a category first before making a purchase.");
+        return;
+      }
+
+      // build purchase payload from last viewed category
+      const baseEvent = Object.values(eventPayloads).find(e => e.category === lastViewedCategory);
+      const payload = {
+        ...baseEvent,
+        amperity_id: customerId,
+        pagecategory: "purchase",
+        title: `${lastViewedCategory} Purchase`
+      };
+
+      try {
+        const response = await fetch(`${serverUrl}/event`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+
+        if (data.success) {
+          output.textContent = `${lastViewedCategory} Purchased`;
+          output.classList.remove("flash");
+          void output.offsetWidth;
+          output.classList.add("flash");
+        } else {
+          output.textContent = `Error: ${data.error || "Unknown error"}`;
+        }
+      } catch (err) {
+        output.textContent = `Error sending purchase event: ${err}`;
+      }
+    }
+
+    async function fetchProfileAndSegments() {
+      const customerId = document.getElementById("customerIdInput").value.trim();
+      if (!customerId) {
+        alert("Please enter a Customer ID");
+        return;
+      }
+
+      try {
+        const profileRes = await fetch(`${serverUrl}/profile?ampID=${encodeURIComponent(customerId)}`);
+        const profileData = await profileRes.json();
+
+        const attributes = profileData.attributes || {};
+        const orderedAttributes = {};
+
+        profileDisplayOrder.forEach(key => {
+          if (attributes[key] !== undefined) orderedAttributes[key] = attributes[key];
+        });
+
+        for (const [key, value] of Object.entries(attributes)) {
+          if (!(key in orderedAttributes)) orderedAttributes[key] = value;
+        }
+
+        renderObjectAsTable(orderedAttributes, "profileReadable");
+        document.getElementById("profileOutput").textContent = JSON.stringify(profileData, null, 2);
+
+        const segmentsRes = await fetch(`${serverUrl}/segments?ampID=${encodeURIComponent(customerId)}`);
+        const segmentsData = await segmentsRes.json();
+
+        const segmentNames = (segmentsData.data || []).map(s => s.segment_name);
+        const segContainer = document.getElementById("segmentsReadable");
+        segContainer.innerHTML = segmentNames.length
+          ? "<ul>" + segmentNames.map(name => `<li>${name}</li>`).join("") + "</ul>"
+          : "No segments found.";
+        document.getElementById("segmentsOutput").textContent = JSON.stringify(segmentsData, null, 2);
+      } catch (err) {
+        document.getElementById("profileReadable").textContent = `Error fetching profile/segments: ${err}`;
+        document.getElementById("profileOutput").textContent = "";
+        document.getElementById("segmentsReadable").textContent = "";
+        document.getElementById("segmentsOutput").textContent = "";
+      }
+    }
+
     function renderObjectAsTable(obj, containerId) {
       const container = document.getElementById(containerId);
       container.innerHTML = "";
@@ -290,84 +411,6 @@
       container.appendChild(table);
     }
 
-    async function sendEvent(eventKey) {
-      const customerId = document.getElementById("customerIdInput").value.trim();
-      if (!customerId) {
-        alert("Please enter a Customer ID");
-        return;
-      }
-
-      const payload = { ...eventPayloads[eventKey], amperity_id: customerId };
-      const output = document.getElementById("eventOutput");
-
-      try {
-        const response = await fetch(`${serverUrl}/event`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await response.json();
-
-        if (data.success) {
-          output.textContent = `${eventKey} Viewed`;
-          output.classList.remove("flash");
-          void output.offsetWidth; // restart animation
-          output.classList.add("flash");
-        } else {
-          output.textContent = `Error: ${data.error || "Unknown error"}`;
-          output.classList.remove("flash");
-        }
-      } catch (err) {
-        output.textContent = `Error sending event: ${err}`;
-        output.classList.remove("flash");
-      }
-    }
-
-    async function fetchProfileAndSegments() {
-      const customerId = document.getElementById("customerIdInput").value.trim();
-      if (!customerId) {
-        alert("Please enter a Customer ID");
-        return;
-      }
-
-      try {
-        // PROFILE
-        const profileRes = await fetch(`${serverUrl}/profile?ampID=${encodeURIComponent(customerId)}`);
-        const profileData = await profileRes.json();
-
-        const attributes = profileData.attributes || {};
-        const orderedAttributes = {};
-
-        profileDisplayOrder.forEach(key => {
-          if (attributes[key] !== undefined) orderedAttributes[key] = attributes[key];
-        });
-
-        for (const [key, value] of Object.entries(attributes)) {
-          if (!(key in orderedAttributes)) orderedAttributes[key] = value;
-        }
-
-        renderObjectAsTable(orderedAttributes, "profileReadable");
-        document.getElementById("profileOutput").textContent = JSON.stringify(profileData, null, 2);
-
-        // SEGMENTS
-        const segmentsRes = await fetch(`${serverUrl}/segments?ampID=${encodeURIComponent(customerId)}`);
-        const segmentsData = await segmentsRes.json();
-
-        const segmentNames = (segmentsData.data || []).map(s => s.segment_name);
-        const segContainer = document.getElementById("segmentsReadable");
-        segContainer.innerHTML = segmentNames.length
-          ? "<ul>" + segmentNames.map(name => `<li>${name}</li>`).join("") + "</ul>"
-          : "No segments found.";
-        document.getElementById("segmentsOutput").textContent = JSON.stringify(segmentsData, null, 2);
-
-      } catch (err) {
-        document.getElementById("profileReadable").textContent = `Error fetching profile/segments: ${err}`;
-        document.getElementById("profileOutput").textContent = "";
-        document.getElementById("segmentsReadable").textContent = "";
-        document.getElementById("segmentsOutput").textContent = "";
-      }
-    }
-
     function toggleSection(id) {
       const content = document.getElementById(id);
       const button = content.previousElementSibling;
@@ -377,4 +420,6 @@
   </script>
 </body>
 </html>
+
+
 
